@@ -1,0 +1,352 @@
+/* ============================================================
+   Giao diện trang tỏ tình. Bạn không cần sửa file này.
+   ============================================================ */
+
+:root {
+  --nen:        #170a11;
+  /* Kem ánh hồng chứ không phải trắng tinh — trắng thuần đứng tách khỏi nền */
+  --chu:        #f6d9e5;
+  --chu-mo:     rgba(246, 217, 229, .55);
+  --hong:       #ff6f9c;
+  --hong-nhat:  #ffb8ce;
+
+  /* Gabriela không có 20 chữ có dấu tiếng Việt (ế ộ ườ ...). EB Garamond đứng
+     ngay sau để đỡ đúng những chữ đó — nó giống Gabriela nhất trong số các
+     font serif có đủ tiếng Việt, nên chỗ vá đỡ lộ. */
+  --font-chinh: 'Gabriela', 'EB Garamond', Georgia, serif;
+  --font-diu:   'Gabriela', 'EB Garamond', Georgia, serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--nen);
+  color: var(--chu);
+  font-family: var(--font-chinh);
+  /* Gabriela chỉ có duy nhất một độ dày (400). Đặt số khác thì trình duyệt sẽ
+     tự làm đậm giả, mà chữ đỡ từ EB Garamond lại đậm thật -> hai bên lệch nhau. */
+  font-weight: 400;
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Vầng sáng hồng dịu ở nền */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  background:
+    radial-gradient(38% 32% at 22% 18%, rgba(255, 111, 156, .20), transparent 70%),
+    radial-gradient(42% 38% at 82% 78%, rgba(146, 84, 222, .18), transparent 72%),
+    radial-gradient(60% 50% at 50% 50%, rgba(255, 111, 156, .09), transparent 75%);
+  pointer-events: none;
+  animation: tho 14s ease-in-out infinite;
+}
+
+@keyframes tho {
+  0%, 100% { transform: scale(1)    translateY(0); }
+  50%      { transform: scale(1.08) translateY(-2%); }
+}
+
+/* ---------- Sân khấu & các màn ---------- */
+
+.san-khau {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+}
+
+.man {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(2rem + env(safe-area-inset-top))
+    1.6rem
+    calc(2rem + env(safe-area-inset-bottom));
+}
+
+.man.hien { display: flex; }
+
+/* ---------- Màn đếm ngược ---------- */
+
+.man--dem { flex-direction: column; gap: .5rem; text-align: center; }
+
+.loi-nhac {
+  font-size: clamp(1.08rem, 4.1vw, 1.25rem);
+  color: var(--chu-mo);
+  letter-spacing: .03em;
+  animation: hien-len .9s ease both;
+}
+
+.so-dem {
+  font-family: var(--font-diu);
+  font-size: clamp(5.5rem, 26vw, 11rem);
+  line-height: 1;
+  font-weight: 400;
+  color: var(--hong-nhat);
+  text-shadow: 0 0 60px rgba(255, 111, 156, .55);
+  /* Nhiều font serif mặc định dùng bộ số kiểu cổ: số 3 thò xuống dưới còn 2 và 1
+     thì thấp tè, đếm 3-2-1 sẽ thấy số teo dần. Bắt dùng bộ số cao đều nhau.
+     Gabriela vốn đã vậy, nhưng để đây thì có đổi font cũng không vỡ. */
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.so-dem.nhay { animation: nhay-so .9s cubic-bezier(.2, .8, .2, 1) both; }
+
+@keyframes nhay-so {
+  0%   { opacity: 0; transform: scale(.5);  filter: blur(6px); }
+  35%  { opacity: 1; transform: scale(1.06); filter: blur(0); }
+  100% { opacity: .25; transform: scale(.94); }
+}
+
+/* ---------- Màn chạy chữ ---------- */
+
+.man--chu { overflow: hidden; }
+
+.danh-sach { position: absolute; inset: 0; }
+
+/* Mỗi lúc chỉ một câu nằm chính giữa màn hình.
+   Câu vừa đọc xong sẽ mờ đi, trôi lên rồi biến mất. */
+.cau {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(33rem, 86vw);
+  text-align: center;
+  /* Cỡ này đã đo trên màn 320x568 lẫn 375x812: câu dài nhất vẫn không tràn */
+  font-size: clamp(1.8rem, 8vw, 2.4rem);
+  color: var(--chu);
+  /* Hào quang hồng nhạt để chữ như được nền hắt sáng vào, thay vì nằm đè lên nền */
+  text-shadow:
+    0 0 24px rgba(255, 130, 170, .30),
+    0 0 58px rgba(255, 111, 156, .16);
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 30px));
+  filter: blur(6px);
+  transition:
+    opacity   .85s ease,
+    transform .85s cubic-bezier(.22, .9, .24, 1),
+    filter    .85s ease;
+}
+
+/* Câu đang đọc */
+.cau.hien {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  filter: blur(0);
+}
+
+/* Câu đã đọc xong: mờ và trôi lên */
+.cau.roi-di {
+  opacity: 0;
+  transform: translate(-50%, calc(-50% - 42px));
+  filter: blur(7px);
+}
+
+/* ---------- Khối kết: câu cuối + chữ ký + nút ---------- */
+
+.ket {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(33rem, 88vw);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+/* Trong khối kết các dòng xếp theo chiều dọc, không tự căn giữa nữa */
+.ket .cau {
+  position: static;
+  width: 100%;
+  transform: translateY(26px);
+}
+
+.ket .cau.hien { transform: none; }
+
+.ket .cau--cuoi {
+  font-family: var(--font-diu);
+  /* Gabriela không có bộ chữ nghiêng thật, để italic thì trình duyệt bóp méo
+     chữ ra cho giống nghiêng, nhìn rất gượng. Nên giữ chữ đứng. */
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 11.5vw, 4rem);
+  line-height: 1.2;
+  background: linear-gradient(105deg, #ffeaf3 8%, var(--hong-nhat) 48%, var(--hong) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* Chữ ở đây trong suốt để lộ gradient, nên hào quang kế thừa từ .cau sẽ
+     hiện thành vệt mờ lem sau chữ — phải tắt đi. */
+  text-shadow: none;
+  transform: translateY(36px) scale(.94);
+  transition:
+    opacity 1.3s ease,
+    transform 1.3s cubic-bezier(.16, 1, .3, 1),
+    filter 1.3s ease;
+}
+
+.ket .cau--cuoi.hien { transform: none; }
+
+/* Câu cuối dài (script.js tự gắn lớp này) thì để cỡ nhỏ hơn cho vừa màn hình,
+   nhưng vẫn lớn hơn các câu chạy phía trước để giữ được sức nặng của câu kết */
+.ket .cau--cuoi.dai {
+  font-size: clamp(1.95rem, 8.8vw, 2.9rem);
+  line-height: 1.3;
+}
+
+.ket .cau--cuoi::after {
+  content: '';
+  display: block;
+  width: 3.4rem;
+  height: 2px;
+  margin: 1.2rem auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--hong), transparent);
+}
+
+.ket .chu-ky {
+  font-size: clamp(1rem, 3.9vw, 1.15rem);
+  color: var(--chu-mo);
+}
+
+/* ---------- Nút xem lại ---------- */
+
+.nut-lai {
+  margin-top: .6rem;
+  padding: .68rem 1.5rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  letter-spacing: .02em;
+  color: var(--chu);
+  background: rgba(255, 111, 156, .1);
+  border: 1px solid rgba(255, 184, 206, .34);
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity .8s ease,
+    background .25s ease,
+    border-color .25s ease,
+    transform .2s ease;
+}
+
+.nut-lai.hien   { opacity: 1; }
+.nut-lai:hover  { background: rgba(255, 111, 156, .2); border-color: var(--hong); }
+.nut-lai:active { transform: scale(.96); }
+
+/* ---------- Nút nhạc ---------- */
+
+.nut-nhac {
+  position: fixed;
+  z-index: 5;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: calc(1rem + env(safe-area-inset-right));
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.05rem;
+  color: var(--chu);
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 50%;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background .25s ease, opacity .25s ease;
+}
+
+.nut-nhac:hover  { background: rgba(255, 255, 255, .14); }
+.nut-nhac.tat    { opacity: .45; }
+
+/* ---------- Tim bay ở nền ---------- */
+
+.nen-tim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tim {
+  position: absolute;
+  bottom: -8vh;
+  left: var(--x);
+  font-size: var(--co);
+  opacity: 0;
+  /* Làm nhòe nhẹ để tim luôn nằm phía sau chữ, không tranh sự chú ý */
+  filter: blur(1px);
+  will-change: transform, opacity;
+  animation: bay-len var(--thoi-gian) linear var(--tre) infinite;
+}
+
+/* Nếu bạn dùng file ảnh thay emoji: emoji đổi cỡ bằng font-size,
+   còn thẻ ảnh thì phải đặt width mới ăn */
+img.tim,
+img.tim-no {
+  width: var(--co);
+  height: auto;
+  object-fit: contain;
+}
+
+@keyframes bay-len {
+  0%       { opacity: 0;   transform: translate3d(0, 0, 0) rotate(0deg); }
+  12%      { opacity: .3;  }
+  85%      { opacity: .14; }
+  100%     { opacity: 0;   transform: translate3d(var(--lech), -112vh, 0) rotate(var(--quay)); }
+}
+
+/* ---------- Tim bung ra khi hiện câu cuối ---------- */
+
+.tim-no {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  font-size: var(--co);
+  pointer-events: none;
+  animation: no-ra var(--thoi-gian) cubic-bezier(.15, .7, .3, 1) forwards;
+}
+
+@keyframes no-ra {
+  0%   { opacity: 0;   transform: translate(-50%, -50%) scale(.2); }
+  18%  { opacity: 1; }
+  100% { opacity: 0;   transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--quay)); }
+}
+
+@keyframes hien-len {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Tôn trọng người không thích hiệu ứng động ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .tim,
+  .tim-no { animation: none; }
+
+  .nen-tim { display: none; }
+
+  /* Vẫn giữ việc căn giữa, chỉ bỏ phần trôi và nhòe */
+  .cau,
+  .cau.hien,
+  .cau.roi-di { transform: translate(-50%, -50%); filter: none; }
+
+  .ket .cau,
+  .ket .cau--cuoi { transform: none; filter: none; }
+
+  .cau,
+  .ket .cau--cuoi { transition-duration: .35s; }
+
+  .so-dem.nhay { animation-duration: .3s; }
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#170a11">
+<title>Có điều này muốn nói với em...</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Gabriela là font chính. EB Garamond chỉ để đỡ 20 chữ có dấu mà Gabriela thiếu. -->
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gabriela&family=EB+Garamond:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
+</head>
+<body>
+
+<!-- Tim bay ở nền -->
+<div class="nen-tim" id="nen-tim" aria-hidden="true"></div>
+
+<main class="san-khau">
+
+  <!-- Màn 1: đếm ngược -->
+  <section class="man man--dem hien" id="man-dem">
+    <p class="loi-nhac" id="loi-nhac"></p>
+    <div class="so-dem" id="so-dem" aria-live="polite"></div>
+  </section>
+
+  <!-- Màn 2: chạy chữ -->
+  <section class="man man--chu" id="man-chu" aria-live="polite">
+    <div class="danh-sach" id="danh-sach"></div>
+  </section>
+
+</main>
+
+<!-- Nút bật/tắt nhạc (chỉ hiện khi có cấu hình nhạc) -->
+<button class="nut-nhac" id="nut-nhac" type="button" hidden aria-label="Bật nhạc">♪</button>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
